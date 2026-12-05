@@ -1,0 +1,15 @@
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{Clean performance on the test split (mean $\pm$ std over 10 capture-level splits).}
+  \label{tab:clean}
+  \begin{tabular}{lcccc}
+    \toprule
+    Model & Accuracy & Macro-F1 & Escalation rate & Cost (MFLOPs)\\
+    \midrule
+    Light $f_\theta$ only & 0.87{\scriptsize$\,\pm\,$0.16} & 0.61{\scriptsize$\,\pm\,$0.13} & 0 & 0.20 \\
+    Heavy $g_\phi$ only & 0.90{\scriptsize$\,\pm\,$0.14} & 0.70{\scriptsize$\,\pm\,$0.10} & 1 & 2.68 \\
+    Cascade & 0.88{\scriptsize$\,\pm\,$0.16} & 0.68{\scriptsize$\,\pm\,$0.13} & 0.11{\scriptsize$\,\pm\,$0.13} & 0.51{\scriptsize$\,\pm\,$0.36} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
