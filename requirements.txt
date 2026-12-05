@@ -1,0 +1,6 @@
+jax>=0.4   # tested with jax/jaxlib 0.7.2
+numpy
+pandas
+tables
+scikit-learn
+matplotlib

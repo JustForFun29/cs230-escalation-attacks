@@ -1,0 +1,14 @@
+\begin{table}[!htb]
+  \centering
+  \small
+  \caption{Adversarial fine-tuning of the light model; PGD is re-run white-box against each model.}
+  \label{tab:defense}
+  \begin{tabular}{lccccc}
+    \toprule
+    Light model & Light acc. & Cascade acc. & ER clean & ER random & ER PGD \\
+    \midrule
+    Standard $f_\theta$ & 0.87{\scriptsize$\,\pm\,$0.16} & 0.88{\scriptsize$\,\pm\,$0.16} & 0.12{\scriptsize$\,\pm\,$0.13} & 0.30{\scriptsize$\,\pm\,$0.25} & 0.48{\scriptsize$\,\pm\,$0.26} \\
+    Adversarially fine-tuned & 0.87{\scriptsize$\,\pm\,$0.16} & 0.88{\scriptsize$\,\pm\,$0.16} & 0.11{\scriptsize$\,\pm\,$0.14} & 0.20{\scriptsize$\,\pm\,$0.23} & 0.22{\scriptsize$\,\pm\,$0.23} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

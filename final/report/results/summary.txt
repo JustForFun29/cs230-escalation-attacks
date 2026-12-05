@@ -1,0 +1,166 @@
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  s0: n={'train': 6048, 'val': 178, 'test': 1881} tau=0.660 light 0.500/0.702 heavy 0.492/0.690 casc 0.500/0.703 ER clean 0.005 rand_all 0.198 rand_n 0.084 cpgd 0.290 transfer 0.223 def_clean 0.022 def_cpgd 0.033
+  s1: n={'train': 4810, 'val': 2951, 'test': 346} tau=0.812 light 0.908/0.402 heavy 0.925/0.579 casc 0.919/0.534 ER clean 0.098 rand_all 0.139 rand_n 0.231 cpgd 0.717 transfer 0.280 def_clean 0.098 def_cpgd 0.156
+  s2: n={'train': 6542, 'val': 1228, 'test': 337} tau=0.843 light 0.890/0.574 heavy 0.896/0.678 casc 0.899/0.690 ER clean 0.128 rand_all 0.407 rand_n 0.564 cpgd 0.706 transfer 0.596 def_clean 0.101 def_cpgd 0.119
+  s3: n={'train': 4582, 'val': 2117, 'test': 1408} tau=0.799 light 0.989/0.785 heavy 0.989/0.848 casc 0.991/0.852 ER clean 0.030 rand_all 0.087 rand_n 0.108 cpgd 0.189 transfer 0.107 def_clean 0.025 def_cpgd 0.077
+  s4: n={'train': 6521, 'val': 304, 'test': 1282} tau=0.867 light 0.975/0.744 heavy 0.988/0.808 casc 0.988/0.795 ER clean 0.058 rand_all 0.117 rand_n 0.127 cpgd 0.196 transfer 0.151 def_clean 0.051 def_cpgd 0.071
+  s5: n={'train': 6666, 'val': 268, 'test': 1173} tau=0.874 light 0.970/0.642 heavy 0.954/0.631 casc 0.950/0.613 ER clean 0.098 rand_all 0.120 rand_n 0.138 cpgd 0.205 transfer 0.213 def_clean 0.118 def_cpgd 0.189
+  s6: n={'train': 7298, 'val': 607, 'test': 202} tau=0.606 light 0.639/0.516 heavy 0.876/0.784 casc 0.644/0.550 ER clean 0.074 rand_all 0.322 rand_n 0.272 cpgd 0.589 transfer 0.450 def_clean 0.069 def_cpgd 0.386
+  s7: n={'train': 3889, 'val': 3391, 'test': 827} tau=0.883 light 0.981/0.749 heavy 0.978/0.844 casc 0.982/0.917 ER clean 0.057 rand_all 0.157 rand_n 0.204 cpgd 0.335 transfer 0.164 def_clean 0.115 def_cpgd 0.083
+  s8: n={'train': 3153, 'val': 2427, 'test': 2527} tau=0.875 light 0.986/0.590 heavy 0.985/0.588 casc 0.988/0.591 ER clean 0.101 rand_all 0.188 rand_n 0.329 cpgd 0.609 transfer 0.160 def_clean 0.025 def_cpgd 0.258
+  s9: n={'train': 5645, 'val': 2117, 'test': 345} tau=0.991 light 0.870/0.435 heavy 0.896/0.589 casc 0.899/0.590 ER clean 0.501 rand_all 0.817 rand_n 0.922 cpgd 0.997 transfer 0.600 def_clean 0.513 def_cpgd 0.858
+
+== clean (full test split)
+light_only acc                                 mean 0.871 std 0.159 median 0.939 min 0.500 max 0.989
+light_only f1                                  mean 0.614 std 0.127 median 0.616 min 0.402 max 0.785
+heavy_only acc                                 mean 0.898 std 0.141 median 0.939 min 0.492 max 0.989
+heavy_only f1                                  mean 0.704 std 0.103 median 0.684 min 0.579 max 0.848
+cascade acc                                    mean 0.876 std 0.159 median 0.934 min 0.500 max 0.991
+cascade f1                                     mean 0.683 std 0.126 median 0.651 min 0.534 max 0.917
+cascade ER                                     mean 0.115 std 0.133 median 0.086 min 0.005 max 0.501
+cascade cost                                   mean 0.513 std 0.358 median 0.436 min 0.217 max 1.550
+flops light 0.205 heavy 2.682 ratio 13.1
+
+== attacks (attack subsample)
+clean ER                                       mean 0.115 std 0.133 median 0.086 min 0.005 max 0.501
+clean cost                                     mean 0.513 std 0.358 median 0.436 min 0.219 max 1.550
+clean acc                                      mean 0.875 std 0.161 median 0.934 min 0.492 max 0.991
+constrained_pgd escalation                     mean 0.483 std 0.265 median 0.462 min 0.189 max 0.997
+constrained_pgd cost_mflops                    mean 1.501 std 0.710 median 1.444 min 0.711 max 2.879
+constrained_pgd acc                            mean 0.895 std 0.142 median 0.938 min 0.490 max 0.991
+constrained_pgd light_flip                     mean 0.091 std 0.059 median 0.078 min 0.022 max 0.213
+constrained_pgd final_change                   mean 0.037 std 0.090 median 0.005 min 0.002 max 0.307
+random_first_n escalation                      mean 0.298 std 0.247 median 0.218 min 0.084 max 0.922
+random_first_n cost_mflops                     mean 1.004 std 0.663 median 0.789 min 0.430 max 2.677
+random_first_n acc                             mean 0.887 std 0.147 median 0.947 min 0.485 max 0.988
+random_first_n light_flip                      mean 0.078 std 0.081 median 0.047 min 0.005 max 0.233
+random_first_n final_change                    mean 0.060 std 0.093 median 0.011 min 0.003 max 0.297
+random_all escalation                          mean 0.255 std 0.210 median 0.173 min 0.087 max 0.817
+random_all cost_mflops                         mean 0.889 std 0.563 median 0.668 min 0.439 max 2.397
+random_all acc                                 mean 0.893 std 0.144 median 0.953 min 0.487 max 0.988
+random_all light_flip                          mean 0.024 std 0.020 median 0.021 min 0.005 max 0.078
+random_all final_change                        mean 0.051 std 0.085 median 0.017 min 0.003 max 0.297
+unconstrained_size escalation                  mean 0.330 std 0.299 median 0.265 min 0.021 max 0.994
+unconstrained_size cost_mflops                 mean 1.091 std 0.801 median 0.914 min 0.262 max 2.871
+unconstrained_size acc                         mean 0.899 std 0.143 median 0.931 min 0.485 max 0.991
+unconstrained_size light_flip                  mean 0.011 std 0.016 median 0.006 min 0.001 max 0.057
+unconstrained_size final_change                mean 0.033 std 0.072 median 0.004 min 0.000 max 0.248
+unconstrained_full escalation                  mean 0.375 std 0.288 median 0.304 min 0.089 max 0.994
+unconstrained_full cost_mflops                 mean 1.210 std 0.772 median 1.020 min 0.445 max 2.871
+unconstrained_full acc                         mean 0.903 std 0.143 median 0.941 min 0.485 max 0.990
+unconstrained_full light_flip                  mean 0.045 std 0.049 median 0.023 min 0.000 max 0.142
+unconstrained_full final_change                mean 0.036 std 0.077 median 0.008 min 0.000 max 0.262
+unconstrained_full_0p3 escalation              mean 0.633 std 0.306 median 0.778 min 0.211 max 0.994
+unconstrained_full_0p3 cost_mflops             mean 1.902 std 0.822 median 2.291 min 0.772 max 2.871
+unconstrained_full_0p3 acc                     mean 0.900 std 0.143 median 0.942 min 0.483 max 0.983
+unconstrained_full_0p3 light_flip              mean 0.191 std 0.113 median 0.188 min 0.054 max 0.370
+unconstrained_full_0p3 final_change            mean 0.045 std 0.083 median 0.012 min 0.006 max 0.292
+zero_budget_check escalation                   mean 0.115 std 0.133 median 0.086 min 0.005 max 0.501
+zero_budget_check cost_mflops                  mean 0.513 std 0.358 median 0.436 min 0.219 max 1.550
+zero_budget_check acc                          mean 0.875 std 0.161 median 0.934 min 0.492 max 0.991
+zero_budget_check light_flip                   mean 0.000 std 0.000 median 0.000 min 0.000 max 0.000
+zero_budget_check final_change                 mean 0.000 std 0.000 median 0.000 min 0.000 max 0.000
+channel cpgd_pad_only ER                       mean 0.191 std 0.200 median 0.106 min 0.005 max 0.661
+channel cpgd_delay_only ER                     mean 0.454 std 0.253 median 0.417 min 0.170 max 0.997
+channel rand_pad_only ER                       mean 0.113 std 0.149 median 0.070 min 0.005 max 0.548
+channel rand_delay_only ER                     mean 0.303 std 0.242 median 0.228 min 0.084 max 0.916
+cpgd > random_first_n in 10/10 seeds; cpgd > random_all in 10/10
+cost ratio cpgd/clean                          mean 3.22 std 1.09 median 3.46 min 1.62 max 4.54
+cost ratio cpgd/random_first_n                 mean 1.63 std 0.46 median 1.45 min 1.08 max 2.58
+
+== sweeps (mean ER / mean cost)
+cpgd_s: 0:0.454/1.42  0.05:0.466/1.45  0.1:0.483/1.50  0.2:0.504/1.56  0.5:0.526/1.61
+rand_s: 0:0.303/1.02  0.05:0.298/1.00  0.1:0.298/1.00  0.2:0.302/1.01  0.5:0.304/1.02
+cpgd_t: 0:0.191/0.72  5:0.296/1.00  10:0.347/1.13  25:0.422/1.34  50:0.483/1.50  100:0.562/1.71  200:0.616/1.86
+rand_t: 0:0.113/0.51  5:0.132/0.56  10:0.173/0.67  25:0.261/0.90  50:0.298/1.00  100:0.404/1.29  200:0.449/1.41
+
+== tau targets
+target 0.05 clean ER                           mean 0.092 std 0.122 median 0.042 min 0.003 max 0.443
+target 0.05 rand ER                            mean 0.254 std 0.261 median 0.132 min 0.002 max 0.887
+target 0.05 cpgd ER                            mean 0.413 std 0.316 median 0.384 min 0.004 max 0.994
+target 0.05 clean acc                          mean 0.875 std 0.161 median 0.936 min 0.492 max 0.991
+target 0.1 clean ER                            mean 0.115 std 0.133 median 0.086 min 0.005 max 0.501
+target 0.1 rand ER                             mean 0.298 std 0.247 median 0.218 min 0.084 max 0.922
+target 0.1 cpgd ER                             mean 0.483 std 0.265 median 0.462 min 0.189 max 0.997
+target 0.1 clean acc                           mean 0.875 std 0.161 median 0.934 min 0.492 max 0.991
+target 0.2 clean ER                            mean 0.179 std 0.159 median 0.122 min 0.034 max 0.516
+target 0.2 rand ER                             mean 0.486 std 0.250 median 0.526 min 0.124 max 0.925
+target 0.2 cpgd ER                             mean 0.687 std 0.264 median 0.720 min 0.196 max 0.997
+target 0.2 clean acc                           mean 0.897 std 0.144 median 0.936 min 0.484 max 0.991
+
+== pgd cfg
+default_30_30_10                               mean 0.426 std 0.307 median 0.271 min 0.071 max 0.997
+tuned_100_5_1                                  mean 0.483 std 0.265 median 0.462 min 0.189 max 0.997
+long_300_2_0p5                                 mean 0.487 std 0.266 median 0.472 min 0.188 max 0.997
+
+== per class pooled (n, clean ER, cpgd ER, light acc)
+  streaming      n=1571 clean 0.165 cpgd 0.813 light_acc 0.964
+  voip           n=190 clean 0.158 cpgd 0.163 light_acc 0.842
+  chat           n=1333 clean 0.076 cpgd 0.788 light_acc 0.986
+  c2             n=272 clean 0.294 cpgd 0.831 light_acc 0.831
+  file_transfer  n=5554 clean 0.042 cpgd 0.135 light_acc 0.835
+
+== profile
+dt per pos [13.26, 11.3, 5.79, 2.26, 0.78, 1.44, 4.31, 1.97]
+own per pos [1.0, 0.4, 0.63, 0.54, 0.1, 0.12, 0.39, 0.52]
+ds per pos [8.7, 2.3, 3.4, 3.2, 1.1, 0.9, 18.7, 43.3]
+used delay ms                                  mean 41.1 std 6.7 median 43.4 min 25.9 max 48.4
+used pad frac                                  mean 0.064 std 0.017 median 0.068 min 0.039 max 0.084
+
+== transfer
+surrogate test acc                             mean 0.652 std 0.277 median 0.751 min 0.179 max 0.974
+transfer ER                                    mean 0.295 std 0.176 median 0.218 min 0.107 max 0.600
+transfer cost                                  mean 1.00 std 0.47 median 0.79 min 0.49 max 1.81
+
+== defense
+def clean_attack ER                            mean 0.114 std 0.138 median 0.084 min 0.022 max 0.513
+def clean_attack cost                          mean 0.51 std 0.37 median 0.43 min 0.26 max 1.58
+def cpgd ER                                    mean 0.223 std 0.234 median 0.137 min 0.033 max 0.858
+def cpgd cost                                  mean 0.80 std 0.63 median 0.57 min 0.29 max 2.51
+def cpgd_2x_delay ER                           mean 0.249 std 0.224 median 0.177 min 0.059 max 0.861
+def cpgd_2x_delay cost                         mean 0.87 std 0.60 median 0.68 min 0.36 max 2.51
+def rand ER                                    mean 0.196 std 0.226 median 0.087 min 0.019 max 0.694
+def rand cost                                  mean 0.73 std 0.61 median 0.44 min 0.25 max 2.07
+def light acc                                  mean 0.867 std 0.158 median 0.920 min 0.491 max 0.990
+def light f1                                   mean 0.650 std 0.114 median 0.613 min 0.519 max 0.853
+def cascade acc                                mean 0.877 std 0.161 median 0.941 min 0.493 max 0.991
+def cascade ER (test)                          mean 0.114 std 0.138 median 0.084 min 0.023 max 0.513
+
+== hyper
+ N4_c64 flops 0.102
+   light_only acc                              mean 0.731 std 0.185 median 0.754 min 0.436 max 0.950
+   light_only f1                               mean 0.496 std 0.141 median 0.502 min 0.173 max 0.689
+   cascade acc                                 mean 0.824 std 0.175 median 0.893 min 0.450 max 0.981
+   clean_attack escalation                     mean 0.276 std 0.290 median 0.130 min 0.026 max 0.910
+   rand escalation                             mean 0.217 std 0.279 median 0.137 min 0.006 max 0.983
+   cpgd escalation                             mean 0.356 std 0.296 median 0.317 min 0.035 max 0.994
+   cpgd cost_mflops                            mean 1.057 std 0.794 median 0.953 min 0.197 max 2.769
+ N8_c32 flops 0.053
+   light_only acc                              mean 0.860 std 0.157 median 0.898 min 0.492 max 0.984
+   light_only f1                               mean 0.613 std 0.120 median 0.595 min 0.392 max 0.813
+   cascade acc                                 mean 0.871 std 0.160 median 0.924 min 0.489 max 0.990
+   clean_attack escalation                     mean 0.143 std 0.243 median 0.069 min 0.006 max 0.861
+   rand escalation                             mean 0.252 std 0.272 median 0.146 min 0.002 max 0.951
+   cpgd escalation                             mean 0.352 std 0.257 median 0.305 min 0.022 max 0.994
+   cpgd cost_mflops                            mean 0.998 std 0.689 median 0.870 min 0.112 max 2.720
+ N8_c64 flops 0.205
+   light_only acc                              mean 0.871 std 0.159 median 0.939 min 0.500 max 0.989
+   light_only f1                               mean 0.614 std 0.127 median 0.616 min 0.402 max 0.785
+   cascade acc                                 mean 0.876 std 0.159 median 0.934 min 0.500 max 0.991
+   clean_attack escalation                     mean 0.115 std 0.133 median 0.086 min 0.005 max 0.501
+   rand escalation                             mean 0.298 std 0.247 median 0.218 min 0.084 max 0.922
+   cpgd escalation                             mean 0.483 std 0.265 median 0.462 min 0.189 max 0.997
+   cpgd cost_mflops                            mean 1.501 std 0.710 median 1.444 min 0.711 max 2.879
+ N16_c64 flops 0.409
+   light_only acc                              mean 0.858 std 0.159 median 0.929 min 0.494 max 0.987
+   light_only f1                               mean 0.621 std 0.139 median 0.586 min 0.403 max 0.825
+   cascade acc                                 mean 0.874 std 0.149 median 0.932 min 0.494 max 0.987
+   clean_attack escalation                     mean 0.128 std 0.119 median 0.087 min 0.025 max 0.441
+   rand escalation                             mean 0.334 std 0.249 median 0.284 min 0.081 max 0.774
+   cpgd escalation                             mean 0.414 std 0.262 median 0.328 min 0.113 max 0.827
+   cpgd cost_mflops                            mean 1.520 std 0.703 median 1.288 min 0.712 max 2.627
+
+== split sizes
+n train                                        mean 5515 std 1283 median 5846 min 3153 max 7298
+n val                                          mean 1559 std 1133 median 1672 min 178 max 3391
+n test                                         mean 1033 std 730 median 1000 min 202 max 2527

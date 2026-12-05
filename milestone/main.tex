@@ -1,0 +1,203 @@
+\documentclass{article}
+
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\newcommand{\pagelimit}{3}
+
+% Auto-generated numbers (\Ntrain, \tauval, \cascadeacc, ...). Produced by jrun.py.
+\input{results/numbers.tex}
+
+% Set to \draftbannertrue while the tables still hold synthetic sanity-check
+% numbers; set false (or delete) once results/ was regenerated on real VNAT.
+\newif\ifdraftbanner \draftbannerfalse
+
+\title{Efficiency Attacks on Adaptive Network-Traffic Classifiers}
+
+\author{%
+  Dinmukhamed Umbetzhan \\
+  \texttt{dimashum@stanford.edu} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Modern encrypted-traffic classifiers are increasingly built as \emph{adaptive cascades}: a
+lightweight model reads the first few packets of a flow and either commits a label to it
+or, when it is not confident enough, escalates the flow to a heavier, more accurate model.
+Systems like FastFlow~\cite{babaria2025fastflow} and CATO~\cite{wan2025cato} work well
+because only a small fraction of flows is escalated---this keeps the average cost low and
+gives a single server the opportunity to handle hundreds of thousands of concurrent flows.
+In this project I investigate whether this efficiency is itself an attack surface. More
+precisely: can an adversary, restricted to realistic network actions, craft flows that
+escalate most of the traffic to the heavier model and degrade the system toward a
+denial-of-service state---\emph{without} changing the final label? As a security engineer,
+I see that most robustness work looks at accuracy, but here the damage is to speed, so an
+accuracy-only evaluation would simply not notice it.
+
+The input to my system is the first $N$ packets of a network flow, each described by
+(direction, size, inter-arrival time). A 1D-CNN outputs a predicted traffic class and a
+confidence score; the score decides whether the flow is escalated to the heavier model,
+which then gives the final class. The input to my \emph{attack} is a clean flow, and its
+output is a padding-and-delay perturbation that tries to push this flow into escalation.
+
+\paragraph{Changes since the proposal.} The topic and the threat model are the same. I
+changed two things. First, for the heavier model I replaced the LSTM from the proposal with
+a deeper \emph{dilated} 1D-CNN (a temporal convolutional network): it trains faster and
+keeps the whole cascade differentiable with one code path, which makes the white-box attack
+simpler. So both stages are now 1D-CNNs that differ in depth, width, and receptive field.
+Second, I split the data at the capture-file level instead of the flow level (Section 2).
+
+\section{Dataset}
+My primary dataset is VNAT~\cite{jorgensen2024vnat}, released by MIT Lincoln Laboratory:
+36.1\,GB of labeled PCAPs (33{,}711 connections, about 272 hours) from 10 applications in
+five categories (streaming, VoIP, chat, command \& control, file transfer), captured both
+with and without a VPN. I use the five categories as labels and take them from the capture
+file names, as the dataset documentation describes. The release also includes a
+Pandas/HDF5 dataframe that already has the packet sizes, directions, and timestamps for
+every connection, so I work directly with it and do not need to parse the PCAPs.
+UTMobileNet2021~\cite{heng2021utmobilenet} stays as a secondary dataset to test transfer in
+the final report.
+
+\paragraph{Preprocessing.} Each connection becomes a matrix $x \in \mathbb{R}^{L
+\times 3}$ whose $i$-th row is $(d_i, s_i, \Delta t_i)$: direction $d_i \in \{-1,+1\}$
+relative to the initiator, packet size $s_i$ in bytes, and inter-arrival time $\Delta t_i$
+in milliseconds. Inside the models, sizes are divided by the MTU (1500), and inter-arrival
+times go through $\log(1+\Delta t_i)$ and are standardized with training-set statistics. I
+apply this feature map \emph{inside} the network, so the attack gradients go back to raw
+bytes and milliseconds. The lightweight model sees $N=8$ packets and the heavier model
+$N'=32$; flows with fewer than 3 packets are discarded. In the proposal I planned to split
+at the flow level, but flows from the same capture are near-duplicates, so they would leak
+between the splits and inflate accuracy. So I split at the \emph{capture-file} level
+(70/15/15 of the files), and flows from one capture never appear in two splits. This gives
+$\Ntrain{}/\Nval{}/\Ntest{}$ flows (train/val/test); the sizes are uneven because the
+captures are very different in size. The classes are imbalanced, so I report macro-F1
+together with accuracy. I do not use augmentation for the clean models.
+
+\section{Approach}
+\paragraph{Victim cascade (baseline system).} The lightweight model $f_\theta$ is a
+three-layer 1D-CNN over the first $N$ packets with global masked average pooling and a
+linear head. It produces logits $z(x)\in\mathbb{R}^K$ and a confidence
+$c(x)=\max_k \operatorname{softmax}(z(x))_k$. The heavier model $g_\phi$ is a four-layer
+dilated 1D-CNN (dilations $1,2,4,8$) over the first $N'$ packets. I train both with
+cross-entropy and Adam~\cite{kingma2015adam}. At inference,
+\begin{equation}
+  \hat y(x) =
+  \begin{cases}
+    \arg\max_k f_\theta(x)_k & \text{if } c(x) \ge \tau,\\
+    \arg\max_k g_\phi(x)_k & \text{otherwise (escalate)},
+  \end{cases}
+\end{equation}
+where I set $\tau$ on the validation set so that the clean escalation rate is about 10\%
+(on the test set it is \cascadeesc{}). The cost of a flow is
+$C(x)=C_f+\mathbb{1}[c(x)<\tau]\,C_g$, where $C_f$ and $C_g$ are the FLOPs of each model.
+
+\paragraph{Threat model and action space.} The adversary controls only the initiator's own
+packets ($d_i=+1$). A packet can be \emph{padded}, $s_i' = s_i+\delta^s_i$ with
+$0\le\delta^s_i$ and $s_i'\le\text{MTU}$, or \emph{delayed},
+$\Delta t_i' = \Delta t_i+\delta^t_i$ with $\delta^t_i\ge 0$. Packets can never be shrunk,
+dropped, reordered, or injected, and the other side of the connection cannot be touched. A
+budget limits the overhead:
+$\sum_i \delta^s_i \le \epsilon_s \sum_i s_i$ and $\sum_i \delta^t_i \le \epsilon_t$. I
+call this feasible set $\mathcal{A}_\epsilon(x)$.
+
+\paragraph{Escalation attack.} The ``escalated or not'' decision is a discrete gate, so the
+attack loss targets the confidence signal behind it. Let $m(x)=z_{(1)}(x)-z_{(2)}(x)$ be
+the margin between the top two logits. Following the C\&W
+formulation~\cite{carlini2017towards}, I solve
+\begin{equation}
+  \min_{\delta\in\mathcal{A}_\epsilon(x)}\;
+  \mathcal{L}(\delta)=\max\big(m(x+\delta)-\kappa,\;0\big),
+\end{equation}
+where for now $\kappa=0$, i.e. the attack pushes the margin toward zero. Unlike slowdown
+attacks on multi-exit vision models~\cite{hong2021panda}, here the perturbation is
+one-sided, covers only part of the packets, and is limited by a budget. I use projected
+gradient descent~\cite{madry2018towards}:
+$\delta\leftarrow\Pi_{\mathcal{A}_\epsilon}(\delta-\alpha\,\mathrm{sign}\,\nabla_\delta
+\mathcal{L})$, where the projection clips to non-negative values and to the MTU, zeroes
+the packets the adversary does not control, and rescales to the budget. At the end I round
+sizes to integer bytes and evaluate the attack again on the rounded flow. For the final
+report I will add a black-box variant that transfers $\delta$ from a surrogate lightweight
+model trained on a different split.
+
+\paragraph{Baselines.} (i) \emph{Random} padding and jitter with the same budget
+$\mathcal{A}_\epsilon$; (ii) an \emph{unconstrained} PGD attack with an $\ell_\infty$ bound
+on the normalized packet sizes that can alter any packet in any direction---it is
+impossible in a real network, and it does not touch timing.
+Following~\cite{rathnasuriya2025sok}, my primary metric is the escalation rate
+$\mathrm{ER}=\Pr[c(x')<\tau]$ and the mean cost as a function of the budget $\epsilon$;
+secondary ones are final-label accuracy (to confirm the attack targets cost, not
+correctness) and per-class escalation.
+
+\paragraph{Remaining work.}
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item Reduce the variance of the split: there are few capture files and they are very
+        different in size, so the results depend strongly on the seed. I will report
+        averages over several seeds.
+  \item Finish the budget sweep for the constrained attack and do a per-class error
+        analysis.
+  \item Black-box transfer attack.
+  \item Transfer to UTMobileNet2021~\cite{heng2021utmobilenet}.
+  \item If time permits, a simple defense: adversarial training of $f_\theta$ on
+        escalation-attacked flows, to show the trade-off between clean cost and robustness.
+\end{enumerate}
+
+\section{Partial Results}
+\ifdraftbanner
+\noindent\textcolor{red}{\textbf{Draft note:} the full pipeline (loading, capture-level
+split, both models, the cascade, all three attacks, and this report's tables/figure) is
+implemented and validated end-to-end. The numbers below come from a \emph{synthetic,
+VNAT-shaped} sanity set while the 36\,GB dataset finishes downloading; rerunning
+\texttt{jrun.py} on real VNAT regenerates \texttt{results/} and this section
+automatically. Delete this banner then.}\par\medskip
+\fi
+
+Table~\ref{tab:clean} shows the clean cascade. The heavier model is more accurate than the
+lightweight one, and at $\tau=\tauval{}$ the cascade escalates \cascadeesc{} of the flows
+and reaches accuracy \cascadeacc{}. Since $g_\phi$ costs $\costratio{}\times$ more than
+$f_\theta$, the cascade is on average about $\cascadesaving{}\times$ cheaper than always
+running $g_\phi$. This cheap operating point is exactly what the attack targets. Macro-F1
+is much lower than accuracy, which means some classes are still classified poorly; I will
+look at this in the error analysis. Table~\ref{tab:attack} shows that, at an equal budget
+(with $\epsilon_t=50$\,ms), my constrained attack raises the escalation rate and the mean
+cost far above random padding/jitter, while the final-label accuracy stays practically the
+same. The unconstrained baseline changes only sizes and stays below my attack, which also
+uses delay, so it is a size-only reference and not a true upper bound.
+Figure~\ref{fig:budget} plots the cost against the perturbation budget for all three
+attacks.
+
+\input{results/clean_table.tex}
+
+\input{results/attack_table.tex}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.62\linewidth]{results/budget_curve.pdf}
+  \caption{Mean compute cost per flow vs.\ size budget $\epsilon_s$, for my constrained
+  attack against the two baselines. Higher is a more effective slowdown.}
+  \label{fig:budget}
+\end{figure}
+
+\section*{References}
+\renewcommand{\bibsection}{}
+\medskip
+{\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}
